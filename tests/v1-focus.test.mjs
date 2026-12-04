@@ -15,6 +15,7 @@ async function database(){
   await db.exec(fs.readFileSync('supabase/migrations/20261204130000_atkind_focus.sql','utf8'));
   await db.exec(fs.readFileSync('supabase/migrations/20261204140000_atkind_passes.sql','utf8'));
   await db.exec(fs.readFileSync('supabase/migrations/20261204160000_atkind_focus_pass_integration.sql','utf8'));
+  await db.exec(fs.readFileSync('supabase/migrations/20261205100000_atkind_home_skips.sql','utf8'));
   await db.query('insert into auth.users(id) values($1),($2)',[alice,bob]);
   await db.query('insert into public.profiles(user_id,adult_declared_at) values($1,now()),($2,now())',[alice,bob]);
   return db;
@@ -129,5 +130,22 @@ test('authenticated clients cannot call privileged Focus writes or read another 
     const {rows}=await db.query('select count(*)::integer as n from public.v1_focus_tasks');
     assert.equal(rows[0].n,0);
     await assert.rejects(()=>db.query("select public.v1_focus_task_write(null,null,'bypass',current_date,null,25,2,false)"),/permission denied for function/);
+  }finally{await db.close()}
+});
+
+test('Home skip is private and completing a task clears it without changing completion counts',async()=>{
+  const db=await database();
+  try{
+    const id=await writeTask(db,alice,'Review batting notes');
+    await db.query('insert into public.v1_home_task_skips(task_id,user_id) values($1,$2)',[id,alice]);
+    let result=await db.query('select count(*)::integer as n from public.v1_focus_completion_events where source_id=$1',[id]);
+    assert.equal(result.rows[0].n,0);
+    await taskAction(db,alice,id,'complete');
+    result=await db.query('select count(*)::integer as n from public.v1_home_task_skips where task_id=$1',[id]);
+    assert.equal(result.rows[0].n,0);
+    await db.exec('set role authenticated');
+    result=await db.query('select count(*)::integer as n from public.v1_home_task_skips');
+    assert.equal(result.rows[0].n,0);
+    await assert.rejects(()=>db.query('insert into public.v1_home_task_skips(task_id,user_id) values($1,$2)',[id,bob]),/permission denied/);
   }finally{await db.close()}
 });
