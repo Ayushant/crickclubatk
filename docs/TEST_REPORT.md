@@ -12,4 +12,6 @@ The full `npm test` run completed on 4 December 2026: **44 passed, 0 failed**. T
 
 The final `npm run build --webpack` completed with all V1 routes present. An additional PGlite smoke run applied the launch core migration, all eight new `20261204` migrations in timestamp order, then the unpublished learning draft seed without error. This verifies schema composition, not a deployed Supabase environment.
 
+Vercel preview `dpl_EgcSuJttxsrqApRS6HoL7xoSDh7M` in the kayushant-owned `atkind-play-v1-staging` project reached READY from the tested source files. Protected-deployment fetch returned HTTP 200 for `/tools` and `/passes`. No nonproduction Supabase/Auth, Razorpay test merchant or adult CricBuddy provider is configured there, so authenticated transactions and all 59 staging UAT cases remain unverified.
+
 For each new slice, record command, environment, fixtures, actual outcome and artifact here. Required full verification includes separate Supabase RLS/auth, Razorpay test-mode capture/refund/replay, real CricBuddy adult provider, browser flows at 320/375/390/768/1024/1440, keyboard/zoom/Hindi, load at 50 readers and 10 concurrent AI requests, backup restore and failure recovery.

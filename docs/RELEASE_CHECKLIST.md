@@ -1,6 +1,6 @@
 # Atkind Play V1 release checklist
 
-**Decision: HOLD.** The production URL currently serves the earlier Cricket Club preview with payments disabled. It is not the new V1 staging or production release.
+**Decision: HOLD.** The existing `crickclubatk` URL serves the earlier Cricket Club preview with payments disabled. The new V1 source has a separate protected Vercel preview in the kayushant account; it is not an integrated staging acceptance environment or a production release. Its checkout and text AI are disabled.
 
 - [ ] G1 Scope and commercial approval: Free/Plus/Pro, prices, 30-day periods and exclusions.
 - [ ] G2 Independent architecture, CricBuddy contract/provider eligibility and cost baseline accepted.
