@@ -1,0 +1,15 @@
+# Atkind Play V1 progress
+
+Last updated: 4 December 2026. This file tracks the **new** six-tool V1, not the deployed Cricket Club preview.
+
+| Milestone | Evidence | State |
+|---|---|---|
+| Source audit | Five supplied Office files read; complete 59-test matrix in `REQUIREMENTS_MATRIX.md`; `00_START_HERE.txt` absent | Partial |
+| Architecture | Independent repo boundary and rolling-pass design in `ARCHITECTURE.md`; conflicts in `DECISIONS.md` | Draft |
+| Design | Private Stitch project `projects/1860178187065830443`; four editable screens and prompts in `design/STITCH_PROMPTS.md` | Draft; no founder approval |
+| V1 implementation | Six native tool routes, V1 shell, pass ledger, AI queue and gated catalogues added under `/api/v1` and additive SQL; reviewed content, live provider and some Pro flows pending | Functional foundation, not UAT-complete |
+| Local verification | 44 PGlite tests pass; lint/typecheck pass; Tools and Passes checked at selected widths | Passing local checks only |
+| V1 UAT | All 59 rows originally Not run; no authenticated staging evidence yet | Not run |
+| Release | Existing public Cricket Club preview remains separate; new V1 is not deployed | Hold |
+
+Update this table after each verified slice. A green local build, draft screen or simulated provider is not a passed V1 acceptance test.

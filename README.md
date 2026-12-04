@@ -1,4 +1,12 @@
-# Atkind Play Cricket Club
+# Atkind Play V1 (development branch)
+
+This `atkind-play-v1` branch adds an independent six-tool Atkind Play product on top of the earlier Cricket Club preview source. The branch entry point is `/tools`, with Home `/play`, Explore `/explore`, Progress `/progress`, Profile `/profile`, and passes `/passes`. New data and APIs use `v1_` tables and `/api/v1` routes; the old cohort system is separate and is not a V1 pass.
+
+**Release state:** the V1 implementation is a local functional foundation. Checkout and text AI are disabled; all 59 staging UAT checks and G1–G9 launch approvals are pending. Do not treat a passing local build as a production release. Read [progress](docs/PROGRESS.md), [requirements matrix](docs/REQUIREMENTS_MATRIX.md), [architecture](docs/ARCHITECTURE.md), [test report](docs/TEST_REPORT.md), and [release checklist](docs/RELEASE_CHECKLIST.md) before deploying or enabling sales.
+
+`npm ci && npm test && npm run lint && npm run typecheck && npm run build` checks the local source. Apply `supabase/migrations` in timestamp order to a separate **nonproduction** Supabase project for authenticated staging flows. `ATKIND_V1_PAYMENTS_ENABLED` and `ATKIND_V1_AI_ENABLED` default to false. The new V1 payment endpoint is `/api/v1/passes/webhook`; the new AI worker is `/api/v1/cricbuddy/jobs`. The earlier routes below document the retained Cricket Club foundation, not V1 release readiness.
+
+## Earlier Cricket Club foundation
 
 An adult-only cricket club application built with Next.js App Router, Supabase Auth/Postgres, Razorpay Orders, and a guarded CricBuddy worker contract. This repository is a **working foundation and public preview**, not an approved paid launch. No cohort is seeded as published and payments are disabled by default.
 
