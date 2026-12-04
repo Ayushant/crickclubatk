@@ -1,0 +1,2 @@
+import { adminDb } from '@/lib/supabase/admin';
+export async function activeMember(userId:string,cohortId:string){const admin=adminDb();const {data:m}=await admin.from('memberships').select('id,tier,fulfilled_order_id,clinic_group_id').eq('user_id',userId).eq('cohort_id',cohortId).eq('status','active').lte('starts_at',new Date().toISOString()).gt('ends_at',new Date().toISOString()).maybeSingle();if(!m)return null;const {data:o}=await admin.from('orders').select('id').eq('id',m.fulfilled_order_id).eq('state','fulfilled').maybeSingle();return o?m:null;}

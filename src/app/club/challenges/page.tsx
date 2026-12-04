@@ -1,0 +1,1 @@
+export default function Challenges(){return <><span className="eyebrow">Club</span><h1>Challenges</h1><div className="empty"><h3>No challenge has been published</h3><p>We show only approved rules and genuine submissions. Check back when an operator publishes a challenge.</p></div></>}

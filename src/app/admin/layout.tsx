@@ -1,0 +1,4 @@
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { staffContext } from '@/lib/staff';
+export default async function AdminLayout({children}:{children:React.ReactNode}){if(!await staffContext(['admin','finance','moderator']))notFound();return <div className="member-shell"><aside className="rail"><Link className="brand" href="/">ATKIND <span>PLAY</span></Link><nav aria-label="Administration"><Link href="/admin">Overview</Link><Link href="/admin/content">Content</Link><Link href="/admin/cohorts">Cohorts</Link><Link href="/admin/refunds">Refunds</Link><Link href="/admin/moderation">Moderation</Link></nav></aside><div className="member-main"><header className="utility"><strong>Operations</strong><Link href="/club">Member view</Link></header><main className="workspace">{children}</main></div></div>}

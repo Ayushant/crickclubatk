@@ -1,0 +1,3 @@
+import Link from 'next/link';
+export function PublicHeader(){return <header className="container masthead"><Link className="brand" href="/">ATKIND <span>PLAY</span></Link><nav className="topnav" aria-label="Main"><Link href="/membership">Membership</Link><Link href="/calendar">Calendar</Link><Link href="/sample">Sample activity</Link><Link className="button small" href="/login">Sign in</Link></nav></header>}
+export function PublicFooter(){return <footer className="container footer"><span>© {new Date().getFullYear()} Atkind Play · Cricket Club for adults</span><nav aria-label="Footer"><Link href="/policies/terms">Terms</Link><Link href="/policies/privacy">Privacy</Link><Link href="/policies/refunds">Refunds</Link><Link href="/support">Support</Link></nav></footer>}

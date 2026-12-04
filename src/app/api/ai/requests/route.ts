@@ -1,0 +1,8 @@
+import { NextRequest,NextResponse } from 'next/server';
+import { z } from 'zod';
+import { verifiedUser } from '@/lib/supabase/server';
+import { adminDb } from '@/lib/supabase/admin';
+import { sameOrigin,jsonError } from '@/lib/http';
+import { cricbuddyReady } from '@/lib/cricbuddy-adapter';
+const schema=z.object({cohortId:z.uuid(),question:z.string().trim().min(2).max(1200)});
+export async function POST(request:NextRequest){if(!sameOrigin(request))return jsonError('Invalid origin.',403);const body=schema.safeParse(await request.json().catch(()=>null));if(!body.success)return jsonError('Enter a cricket question under 1,200 characters.',400);const {user}=await verifiedUser();if(!user)return jsonError('Sign in again.',401);if(!cricbuddyReady())return jsonError('CricBuddy is temporarily unavailable.',503);const admin=adminDb();const {data:member}=await admin.from('memberships').select('id,fulfilled_order_id').eq('user_id',user.id).eq('cohort_id',body.data.cohortId).eq('status','active').lte('starts_at',new Date().toISOString()).gt('ends_at',new Date().toISOString()).maybeSingle();if(!member)return jsonError('An active membership is required.',403);const {data:paid}=await admin.from('orders').select('id').eq('id',member.fulfilled_order_id).eq('state','fulfilled').maybeSingle();if(!paid)return jsonError('Payment is not confirmed.',403);const {data,error}=await admin.rpc('reserve_ai_text',{p_user:user.id,p_cohort:body.data.cohortId,p_question:body.data.question,p_milestone:null});if(error)return jsonError('CricBuddy is busy, your balance is exhausted, or spending is paused. No new answer was queued.',409);return NextResponse.json({id:data,status:'queued'},{headers:{'cache-control':'no-store'}})}

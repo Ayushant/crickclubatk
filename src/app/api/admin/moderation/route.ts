@@ -1,0 +1,6 @@
+import { NextRequest,NextResponse } from 'next/server';
+import { z } from 'zod';
+import { staffContext } from '@/lib/staff';
+import { sameOrigin,jsonError } from '@/lib/http';
+const schema=z.object({reportId:z.uuid(),action:z.enum(['hide','dismiss']),reason:z.string().trim().min(5).max(500)});
+export async function POST(request:NextRequest){if(!sameOrigin(request))return jsonError('Invalid origin.',403);const ctx=await staffContext(['admin','moderator']);if(!ctx)return jsonError('Moderator role required.',403);const body=schema.safeParse(await request.json().catch(()=>null));if(!body.success)return jsonError('Give a decision and reason.',400);const {data:report}=await ctx.admin.from('reports').select('id,post_id,status').eq('id',body.data.reportId).maybeSingle();if(!report||report.status!=='open')return jsonError('Report unavailable.',409);if(body.data.action==='hide'){const {error}=await ctx.admin.from('posts').update({status:'hidden'}).eq('id',report.post_id);if(error)return jsonError('Could not hide post.',503)}await ctx.admin.from('reports').update({status:body.data.action==='hide'?'actioned':'dismissed'}).eq('id',report.id);await ctx.admin.from('audit_events').insert({actor_id:ctx.user.id,action:`report.${body.data.action}`,target_type:'post',target_id:report.post_id,reason:body.data.reason});return NextResponse.json({status:'recorded'})}

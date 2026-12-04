@@ -1,0 +1,9 @@
+import { NextRequest,NextResponse } from 'next/server';
+import { z } from 'zod';
+import { verifiedUser } from '@/lib/supabase/server';
+import { adminDb } from '@/lib/supabase/admin';
+import { activeMember } from '@/lib/access';
+import { sameOrigin,jsonError } from '@/lib/http';
+async function getContext(request:NextRequest,params:Promise<{id:string}>){const {id}=await params;const parsed=z.uuid().safeParse(id);if(!parsed.success)return null;const {user}=await verifiedUser();if(!user)return null;const admin=adminDb();const {data:post}=await admin.from('posts').select('id,user_id,cohort_id,status').eq('id',id).maybeSingle();if(!post)return null;return {user,admin,post};}
+export async function DELETE(request:NextRequest,{params}:{params:Promise<{id:string}>}){if(!sameOrigin(request))return jsonError('Invalid origin.',403);const ctx=await getContext(request,params);if(!ctx)return jsonError('Post unavailable.',404);if(ctx.post.user_id!==ctx.user.id)return jsonError('Only your own post can be deleted.',403);await ctx.admin.from('posts').update({status:'deleted',updated_at:new Date().toISOString()}).eq('id',ctx.post.id);return NextResponse.json({status:'deleted'})}
+export async function POST(request:NextRequest,{params}:{params:Promise<{id:string}>}){if(!sameOrigin(request))return jsonError('Invalid origin.',403);const ctx=await getContext(request,params);if(!ctx)return jsonError('Post unavailable.',404);if(!await activeMember(ctx.user.id,ctx.post.cohort_id))return jsonError('Active membership required.',403);const body=z.object({reason:z.string().trim().min(5).max(500)}).safeParse(await request.json().catch(()=>null));if(!body.success)return jsonError('Give a short reason.',400);const {error}=await ctx.admin.from('reports').upsert({post_id:ctx.post.id,reporter_id:ctx.user.id,reason:body.data.reason},{onConflict:'post_id,reporter_id'});if(error)return jsonError('Could not record the report.',503);return NextResponse.json({status:'reported'})}

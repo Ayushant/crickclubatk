@@ -1,0 +1,4 @@
+'use client';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+export function ModerationAction({reportId}:{reportId:string}){const [reason,setReason]=useState(''),[message,setMessage]=useState('');const router=useRouter();async function act(action:'hide'|'dismiss'){const res=await fetch('/api/admin/moderation',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({reportId,action,reason})});const body=await res.json();setMessage(res.ok?'Decision recorded.':body.error);if(res.ok)router.refresh()}return <div className="form"><label>Decision reason<input value={reason} onChange={e=>setReason(e.target.value)}/></label><div style={{display:'flex',gap:8}}><button className="button" disabled={reason.length<5} onClick={()=>act('hide')}>Hide post</button><button className="button secondary" disabled={reason.length<5} onClick={()=>act('dismiss')}>Dismiss report</button></div><div role="status">{message}</div></div>}

@@ -1,0 +1,6 @@
+import { NextRequest,NextResponse } from 'next/server';
+import { z } from 'zod';
+import { adminDb } from '@/lib/supabase/admin';
+function stamp(s:string){return new Date(s).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'')}
+function clean(s:string){return s.replace(/[\r\n,;]/g,' ').slice(0,200)}
+export async function GET(_request:NextRequest,{params}:{params:Promise<{id:string}>}){const id=z.uuid().safeParse((await params).id);if(!id.success)return new NextResponse('Not found',{status:404});const {data:s}=await adminDb().from('sessions').select('id,title,agenda,starts_at,ends_at,status,host_verified_at').eq('id',id.data).maybeSingle();if(!s||s.status!=='scheduled'||!s.host_verified_at)return new NextResponse('Not found',{status:404});const ics=`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Atkind Play//Cricket Club//EN\r\nBEGIN:VEVENT\r\nUID:${s.id}@atkind-play\r\nDTSTAMP:${stamp(new Date().toISOString())}\r\nDTSTART:${stamp(s.starts_at)}\r\nDTEND:${stamp(s.ends_at)}\r\nSUMMARY:${clean(s.title)}\r\nDESCRIPTION:${clean(s.agenda)}\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n`;return new NextResponse(ics,{headers:{'content-type':'text/calendar; charset=utf-8','content-disposition':'attachment; filename="cricket-club-event.ics"','cache-control':'no-store'}})}

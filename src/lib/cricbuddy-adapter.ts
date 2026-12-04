@@ -1,0 +1,5 @@
+import 'server-only';
+import { z } from 'zod';
+const reply=z.object({answer:z.string().min(1).max(6000),provider:z.string().min(1),model:z.string().min(1),billable_units:z.number().int().nonnegative(),cost_paise:z.number().int().nonnegative(),pricing_version:z.string().min(1)});
+export function cricbuddyReady(){return process.env.CRICBUDDY_CONTRACT_VERSION==='adult-v1'&&!!process.env.CRICBUDDY_ENDPOINT&&!!process.env.CRICBUDDY_API_KEY;}
+export async function askCricBuddy(requestId:string,question:string,maxCostPaise:number){if(!cricbuddyReady())throw new Error('Adult CricBuddy contract unavailable');const response=await fetch(process.env.CRICBUDDY_ENDPOINT!,{method:'POST',headers:{authorization:`Bearer ${process.env.CRICBUDDY_API_KEY}`,'content-type':'application/json','idempotency-key':requestId},body:JSON.stringify({request_id:requestId,question,max_cost_paise:maxCostPaise,audience:'adult'}),signal:AbortSignal.timeout(30000),cache:'no-store'});if(!response.ok)throw new Error(`Provider HTTP ${response.status}`);return reply.parse(await response.json());}

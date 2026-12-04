@@ -1,0 +1,6 @@
+import { NextRequest,NextResponse } from 'next/server';
+import { z } from 'zod';
+import { verifiedUser } from '@/lib/supabase/server';
+import { adminDb } from '@/lib/supabase/admin';
+import { activeMember } from '@/lib/access';
+export async function GET(request:NextRequest,{params}:{params:Promise<{id:string}>}){const parsed=z.uuid().safeParse((await params).id);if(!parsed.success)return new NextResponse('Not found',{status:404});const {user}=await verifiedUser();if(!user)return NextResponse.redirect(new URL('/login?next=/club/events',request.url));const admin=adminDb();const {data:s}=await admin.from('sessions').select('id,cohort_id,status,starts_at,ends_at,private_join_url').eq('id',parsed.data).maybeSingle();if(!s||s.status!=='scheduled'||!s.private_join_url||Date.now()<Date.parse(s.starts_at)-15*60000||Date.now()>Date.parse(s.ends_at))return NextResponse.redirect(new URL('/club/events',request.url));if(!await activeMember(user.id,s.cohort_id))return NextResponse.redirect(new URL('/club/events',request.url));const {data:b}=await admin.from('bookings').select('status').eq('session_id',s.id).eq('user_id',user.id).eq('status','booked').maybeSingle();if(!b)return NextResponse.redirect(new URL('/club/events',request.url));return NextResponse.redirect(s.private_join_url)}

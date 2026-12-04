@@ -1,0 +1,2 @@
+import { PublicHeader,PublicFooter } from '@/components/public-header';
+export default function Support(){return <><PublicHeader/><main className="container"><div className="page-header"><span className="eyebrow">Support</span><h1>How can we help?</h1></div><div className="section divider content-narrow"><p>Support contact details will be published before sales open. For now, no paid service is available.</p><p>If you already have an account, sign in to see your membership and billing records.</p></div></main><PublicFooter/></>}
